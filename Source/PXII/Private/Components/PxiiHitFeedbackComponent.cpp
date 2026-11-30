@@ -27,9 +27,9 @@ void UPxiiHitFeedbackComponent::CreateDynamicMaterial(UMeshComponent* mesh)
 		if (MID)
 		{
 			DynamicMaterials.Add(MID);
-			MID->SetVectorParameterValue(TEXT("HitFlashColor"), HitFlashColor);
-			MID->SetScalarParameterValue(TEXT("HitFlashAmount"),0.0f);
-			MID->SetScalarParameterValue(TEXT("HitFlashIntensity"), HitFlashIntensity);
+			MID->SetVectorParameterValue(TEXT("System--Color"), HitFlashColor);
+			MID->SetScalarParameterValue(TEXT("System--Strength"),0.0f);
+			MID->SetScalarParameterValue(TEXT("Amount"), HitFlashIntensity);
 		}
 	}
 }
@@ -72,14 +72,7 @@ void UPxiiHitFeedbackComponent::UpdateHitFlash_Implementation()
 	{
 		if (MID)
 		{
-			if(isPlayer)
-			{
-				MID->SetScalarParameterValue(TEXT("System--Strength"),FlashAmount);
-			}
-			else
-			{
-				MID->SetScalarParameterValue(TEXT("HitFlashAmount"), FlashAmount);
-			}
+			MID->SetScalarParameterValue(TEXT("System--Strength"),FlashAmount);
 		}
 	}
 
