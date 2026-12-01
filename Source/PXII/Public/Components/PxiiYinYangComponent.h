@@ -2,6 +2,7 @@
 #include "GameplayTagContainer.h"
 #include "Components/ActorComponent.h"
 #include "Data/PxiiYinYangData.h"
+#include "AbilitySystemComponent.h"
 #include "GAS/PxiiAbilitySystemComponent.h"
 #include "PxiiYinYangComponent.generated.h"
 
@@ -12,6 +13,22 @@ class PXII_API UPxiiYinYangComponent : public UActorComponent
 	
 public:
 
+	UFUNCTION(BlueprintCallable)
+	virtual void BeginPlay() override;
+
+	UFUNCTION()
+	void ProcessDecayTimer();
+	void StartDecayTimer();
+	
+	void OnYinChanged(const FOnAttributeChangeData& Data);
+	void OnYangChanged(const FOnAttributeChangeData& Data);
+	void OnMaxYinChanged(const FOnAttributeChangeData& Data);
+	void OnMaxYangChanged(const FOnAttributeChangeData& Data);
+
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
+	void OnValuesUpdate();
+	void OnValuesUpdate_Implementation();
+	
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	void ApplyArmbladeCost();
 	void ApplyArmbladeCost_Implementation();
@@ -76,6 +93,30 @@ private:
 	UPROPERTY(EditDefaultsOnly)
 	FGameplayTag YangTag;
 
+	UPROPERTY(BlueprintReadOnly, meta = (AllowPrivateAccess = true))
+	float Yin;
+
+	UPROPERTY(BlueprintReadOnly, meta = (AllowPrivateAccess = true))
+	float Yang;
+
+	UPROPERTY(BlueprintReadOnly, meta = (AllowPrivateAccess = true))
+	float MaxYin;
+
+	UPROPERTY(BlueprintReadOnly, meta = (AllowPrivateAccess = true))
+	float MaxYang;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = true))
+	float DecayDelayStart = 3.0f;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = true))
+	float DecayRate = 1.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = true))
+	float DecayDelta = 2.0f;
+
+	UPROPERTY()
+	float Delta = 0.16f;
+
 	UPROPERTY()
 	TObjectPtr<UPxiiAbilitySystemComponent> ASC;
 
@@ -90,4 +131,7 @@ private:
 
 	UPROPERTY()
 	FActiveGameplayEffectHandle HarmonyGEHandle;
+
+	UPROPERTY()
+	FTimerHandle DecayTimerHandle;
 };

@@ -3,14 +3,70 @@
 
 #include "Components/PxiiPlayerCombatComponent.h"
 #include "AbilitySystemComponent.h"
+#include "Character/PxiiNPC.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Data/PxiiPlayerImpactData.h"
 #include "Data/PxiiTags.h"
 #include "GAS/PxiiGameplayAbilityBase.h"
+#include "Kismet/GameplayStatics.h"
 #include "Utility/PXIILogUtility.h"
 
 UPxiiPlayerCombatComponent::UPxiiPlayerCombatComponent()
 {
+}
+
+bool UPxiiPlayerCombatComponent::HasEnemyOnSight_Implementation()
+{
+	TArray<FHitResult> HitResults;
+
+	const FVector Start = GetOwner()->GetActorLocation();
+
+	FCollisionQueryParams QueryParams;
+	QueryParams.AddIgnoredActor(GetOwner());
+
+	FCollisionObjectQueryParams ObjectParams;
+	ObjectParams.AddObjectTypesToQuery(ECC_Pawn);
+
+	const bool bHit = GetWorld()->SweepMultiByObjectType(
+		HitResults,
+		Start,
+		Start,
+		FQuat::Identity,
+		ObjectParams,
+		FCollisionShape::MakeSphere(SphereTraceRadius),
+		QueryParams
+	);
+
+	if(!bHit)
+	{
+		return false;
+	}
+	
+	bool hasEnemyOnSight = false;
+	for(auto hitResult : HitResults)
+	{
+		AActor* hitActor = hitResult.GetActor();
+		APxiiNPC* Enemy = Cast<APxiiNPC>(hitActor);
+		if(Enemy == nullptr)
+		{
+			continue;
+		}
+		
+		const FVector ToEnemy =	(Enemy->GetActorLocation() - GetOwner()->GetActorLocation()).GetSafeNormal();
+		const FVector Forward = GetOwner()->GetActorForwardVector();
+
+		const float Dot = FVector::DotProduct(Forward, ToEnemy);
+
+		const float MinDot = FMath::Cos(FMath::DegreesToRadians(ConeAngle * 0.5f));
+		const bool bIsInCone = Dot >= MinDot;
+		if(bIsInCone)
+		{
+			hasEnemyOnSight = true;
+			break;
+		}
+	}
+	
+	return hasEnemyOnSight;
 }
 
 // Called when the game starts
@@ -175,6 +231,132 @@ void UPxiiPlayerCombatComponent::HideActiveWeapon_Implementation()
 	
 	ActiveWeapon = EWeaponType::Invalid;
 	OnWeaponActiveUpdated.Broadcast();
+}
+
+void UPxiiPlayerCombatComponent::PlayIdleBark_Implementation()
+{
+	if(PlayerSfxData == nullptr)
+	{
+		return;
+	}
+	
+	PlayRandomSFXFromMap(PlayerSfxData->PlayerBarkIdle);
+}
+
+void UPxiiPlayerCombatComponent::PlayPainGrunt_Implementation()
+{
+	if(PlayerSfxData == nullptr)
+	{
+		return;
+	}
+	
+	PlayRandomGrunt(PlayerSfxData->PlayerPainGrunt);
+}
+
+void UPxiiPlayerCombatComponent::PlayInflictDamageBark_Implementation()
+{
+	if(PlayerSfxData == nullptr)
+	{
+		return;
+	}
+	
+	PlayRandomSFXFromMap(PlayerSfxData->PlayerBarkInflictDamage);
+}
+
+void UPxiiPlayerCombatComponent::PlayReceiveDamageBark_Implementation()
+{
+	if(PlayerSfxData == nullptr)
+	{
+		return;
+	}
+	
+	PlayRandomSFXFromMap(PlayerSfxData->PlayerBarkReceiveDamage);
+}
+
+void UPxiiPlayerCombatComponent::PlayLowHealthBark_Implementation()
+{
+	if(PlayerSfxData == nullptr)
+	{
+		return;
+	}
+	
+	PlayRandomSFXFromMap(PlayerSfxData->PlayerBarkLowHealth);
+}
+
+void UPxiiPlayerCombatComponent::PlayDiscoverEnemyBark_Implementation()
+{
+	if(PlayerSfxData == nullptr)
+	{
+		return;
+	}
+	
+	PlayRandomSFXFromMap(PlayerSfxData->PlayerBarkDiscoverEnemy);
+}
+
+void UPxiiPlayerCombatComponent::PlayAttackGrunt_Implementation()
+{
+	if(PlayerSfxData == nullptr)
+	{
+		return;
+	}
+	
+	PlayRandomGrunt(PlayerSfxData->PlayerAttackGrunt);
+}
+
+void UPxiiPlayerCombatComponent::PlayRandomSFXFromMap_Implementation(const TArray<USoundBase*>& soundMap)
+{
+	if(soundMap.IsEmpty())
+	{
+		return;
+	}
+
+	int32 soundIndex = FMath::RandRange(0, soundMap.Num() - 1);
+	USoundBase* soundCue = soundMap[soundIndex];
+	if(!soundCue)
+	{
+		return;
+	}
+
+	UGameplayStatics::PlaySoundAtLocation(
+		this,
+		soundCue,
+		GetOwner()->GetActorLocation(),
+		FRotator::ZeroRotator
+	);
+}
+
+void UPxiiPlayerCombatComponent::PlayRandomGrunt_Implementation(FAttackGruntSfx grunt)
+{
+	if(grunt.GruntSfx.IsEmpty())
+	{
+		return;
+	}
+
+	int32 soundIndex = FMath::RandRange(0, grunt.GruntSfx.Num() - 1);
+	USoundBase* soundCue = grunt.GruntSfx[soundIndex];
+	if(!soundCue)
+	{
+		return;
+	}
+
+	const float MinVolume = FMath::Min(grunt.MinVolumeMultiplier, grunt.MaxVolumeMultiplier);
+	const float MaxVolume = FMath::Max(grunt.MinVolumeMultiplier, grunt.MaxVolumeMultiplier);
+
+	const float VolumeMult = FMath::FRandRange(MinVolume, MaxVolume);
+	
+	const float MinPitch = FMath::Min(grunt.MinPitchMultiplier, grunt.MaxPitchMultiplier);
+	const float MaxPitch = FMath::Max(grunt.MinPitchMultiplier, grunt.MaxPitchMultiplier);
+
+	const float PitchMult = FMath::FRandRange(MinPitch, MaxPitch);
+
+	UGameplayStatics::PlaySoundAtLocation(
+		this,
+		soundCue,
+		GetOwner()->GetActorLocation(),
+		FRotator::ZeroRotator,
+		VolumeMult,       // Volume multiplier
+		PitchMult       // Pitch multiplier
+	);
 }
 
 void UPxiiPlayerCombatComponent::CheckActiveWeapon(EWeaponType weaponType)

@@ -69,24 +69,24 @@ class PXII_API UPxiiAbilityData : public UDataAsset
 	GENERATED_BODY()
 
 public:
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly)
+	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,meta = (TitleProperty = "{Name} (Lv. {Level})"))
 	TArray<FAbilityData> PlayerGrantedAbilities;
 
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly)
+	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,meta = (TitleProperty = "{Name} (Lv. {Level})"))
 	TArray<FAbilityData> Blessings;
 
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly)
+	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,meta = (TitleProperty = "{Name} (Lv. {Level})"))
 	TArray<FAbilityData> MeleeAbilities;
 	
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly)
+	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,meta = (TitleProperty = "{Name} (Lv. {Level})"))
 	TArray<FAbilityData> MeleeCombos;
 	
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly)
+	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,meta = (TitleProperty = "{Name} (Lv. {Level})"))
 	TArray<FAbilityData> BlasterAbilities;
 
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly)
+	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,meta = (TitleProperty = "{Name} (Lv. {Level})"))
 	TArray<FAbilityData> CharacterUtilities;
 	
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly)
+	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,meta = (TitleProperty = "{Name} (Lv. {Level})"))
 	TArray<FGameplayEffectData> PlayerGrantedEffect;
 };

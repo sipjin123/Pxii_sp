@@ -91,17 +91,20 @@ void UPxiiCombatBPLibrary::RegisterHitStatusEffectOnly(AActor* SourceActor, AAct
     if (true)//if(HitEffectType != EHitEffectType::Default)
     {
         // Block check
+        IAbilitySystemInterface* SourceASI = Cast<IAbilitySystemInterface>(SourceActor);
+        UAbilitySystemComponent* SourceASC = SourceASI->GetAbilitySystemComponent();
         IAbilitySystemInterface* TargetASI = Cast<IAbilitySystemInterface>(TargetActor);
         UAbilitySystemComponent* TargetASC = TargetASI->GetAbilitySystemComponent();
         bool bIsValidBlock = false;
         bool bIsTargetBlocking = TargetASC->HasMatchingGameplayTag(FGameplayTag::RequestGameplayTag(TEXT("Combat.State.Blocking")));
-                
-        if (bIsTargetBlocking)
+        bool bIsSourceUnblockable = SourceASC->HasMatchingGameplayTag(FGameplayTag::RequestGameplayTag(TEXT("Combat.State.Unblockable")));
+        
+        if (bIsTargetBlocking && !bIsSourceUnblockable)
         {
             bIsValidBlock = IsValidBlock(SourceActor, TargetActor);
         }
         
-        // If the hit effect is flinch and the block is valid, don't register hit
+        // If the hit effect is flinch/ knockback and the block is valid, don't register hit
         if ((HitEffectType == EHitEffectType::Flinch || HitEffectType == EHitEffectType::Knockback) && bIsValidBlock)
         {
             return;
@@ -113,7 +116,7 @@ void UPxiiCombatBPLibrary::RegisterHitStatusEffectOnly(AActor* SourceActor, AAct
             Payload.EventTag = FGameplayTag::RequestGameplayTag(FName("Combat.State.BlockBreach"));
             Payload.Instigator = SourceActor;
             Payload.Target = TargetActor;
-                
+            
             UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(TargetActor, Payload.EventTag, Payload);
             return;
         }

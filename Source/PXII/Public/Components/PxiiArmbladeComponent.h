@@ -19,11 +19,6 @@ public:
 	
 	UPROPERTY(BlueprintReadOnly)
 	EHitImpact HitImpactType;
-
-	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
-	void PlayAttackGrunt();
-
-	void PlayAttackGrunt_Implementation();
 	
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
 	void ApplyHitStop(EHitImpact hitImpact);

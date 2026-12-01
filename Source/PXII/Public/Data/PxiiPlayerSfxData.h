@@ -30,4 +30,22 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	FAttackGruntSfx PlayerAttackGrunt;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	FAttackGruntSfx PlayerPainGrunt;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	TArray<TObjectPtr<USoundBase>> PlayerBarkIdle;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	TArray<TObjectPtr<USoundBase>> PlayerBarkReceiveDamage;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	TArray<TObjectPtr<USoundBase>> PlayerBarkInflictDamage;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	TArray<TObjectPtr<USoundBase>> PlayerBarkLowHealth;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	TArray<TObjectPtr<USoundBase>> PlayerBarkDiscoverEnemy;
 };

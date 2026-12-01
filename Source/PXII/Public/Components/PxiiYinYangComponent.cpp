@@ -7,6 +7,123 @@
 #include "GAS/PxiiGameplayEffectYinYangCost.h"
 #include "Utility/PXIILogUtility.h"
 
+void UPxiiYinYangComponent::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if(GetASC() == nullptr)
+	{
+		return; 
+	}
+
+	GetASC()->GetGameplayAttributeValueChangeDelegate(UPxiiAttributeSet::GetYinAttribute()).AddUObject(this, &UPxiiYinYangComponent::OnYinChanged);
+	GetASC()->GetGameplayAttributeValueChangeDelegate(UPxiiAttributeSet::GetYangAttribute()).AddUObject(this, &UPxiiYinYangComponent::OnYangChanged);
+	GetASC()->GetGameplayAttributeValueChangeDelegate(UPxiiAttributeSet::GetMaxYangAttribute()).AddUObject(this, &UPxiiYinYangComponent::OnMaxYangChanged);
+	GetASC()->GetGameplayAttributeValueChangeDelegate(UPxiiAttributeSet::GetMaxYinAttribute()).AddUObject(this, &UPxiiYinYangComponent::OnMaxYinChanged);
+
+	Yin = ASC->GetNumericAttribute(UPxiiAttributeSet::GetYinAttribute());
+	Yang = ASC->GetNumericAttribute(UPxiiAttributeSet::GetYangAttribute());
+	MaxYin = ASC->GetNumericAttribute(UPxiiAttributeSet::GetMaxYinAttribute());
+	MaxYang = ASC->GetNumericAttribute(UPxiiAttributeSet::GetMaxYangAttribute());
+
+	OnValuesUpdate();
+}
+
+void UPxiiYinYangComponent::ProcessDecayTimer()
+{
+	DecayDelta += DecayRate * Delta;
+	if(DecayDelta < 1.0f)
+	{
+		return;
+	}
+
+	DecayDelta -= 1.0f;
+	EWeaponResourceType resourceType = EWeaponResourceType::Invalid;
+	if(!FMath::IsNearlyEqual(Yin, Yang))
+	{
+		if(Yin > Yang)
+		{
+			resourceType = EWeaponResourceType::Yang;			
+		}
+		else
+		{
+			resourceType = EWeaponResourceType::Yin;			
+		}
+	}
+	else
+	{
+		DecayDelta = 0.0f;
+		resourceType = EWeaponResourceType::Invalid;
+		GetWorld()->GetTimerManager().ClearTimer(DecayTimerHandle);
+		return;
+	}
+	
+	// Create Gameplay Effect Context
+	FGameplayEffectContextHandle EffectContext = ASC->MakeEffectContext();
+	EffectContext.AddSourceObject(this);
+
+	// Create Gameplay Effect Spec
+	FGameplayEffectSpecHandle SpecHandle = GetCostEffect(resourceType, EffectContext);
+
+	// Set dynamic cost
+	const FGameplayTag AmountTag =	FGameplayTag::RequestGameplayTag(FName("Magnitude.Cost"));
+	SpecHandle.Data->SetSetByCallerMagnitude(AmountTag,	1);
+
+	// Apply to self
+	const FActiveGameplayEffectHandle AppliedHandle = ASC->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data.Get());
+}
+
+void UPxiiYinYangComponent::StartDecayTimer()
+{
+	PXII_LOG(ELogCategory::Combat, Log, TEXT("DZ_LOG:: Test decay timer"));
+
+	if(!GetWorld())
+	{
+		return;
+	}
+
+	Delta = GetWorld()->GetDeltaSeconds();
+	PXII_LOG(ELogCategory::Combat, Log, TEXT("DZ_LOG:: Start decay timer"));
+	GetWorld()->GetTimerManager().ClearTimer(DecayTimerHandle);
+	GetWorld()->GetTimerManager().SetTimer(
+		DecayTimerHandle,
+		this,
+		&UPxiiYinYangComponent::ProcessDecayTimer,
+		Delta,
+		true,
+		DecayDelayStart
+	);
+}
+
+void UPxiiYinYangComponent::OnYinChanged(const FOnAttributeChangeData& Data)
+{
+	Yin = Data.NewValue;
+	OnValuesUpdate();
+}
+
+void UPxiiYinYangComponent::OnYangChanged(const FOnAttributeChangeData& Data)
+{
+	Yang = Data.NewValue;
+	OnValuesUpdate();
+}
+
+void UPxiiYinYangComponent::OnMaxYinChanged(const FOnAttributeChangeData& Data)
+{
+	MaxYin = Data.NewValue;
+	OnValuesUpdate();
+}
+
+void UPxiiYinYangComponent::OnMaxYangChanged(const FOnAttributeChangeData& Data)
+{
+	MaxYang = Data.NewValue;
+	OnValuesUpdate();
+}
+
+void UPxiiYinYangComponent::OnValuesUpdate_Implementation()
+{
+	
+}
+
 void UPxiiYinYangComponent::ApplyArmbladeCost_Implementation()
 {
 	
@@ -39,6 +156,8 @@ void UPxiiYinYangComponent::ApplyCost_Implementation(EWeaponResourceType WeaponT
 
 	// Apply to self
 	const FActiveGameplayEffectHandle AppliedHandle = ASC->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data.Get());
+
+	StartDecayTimer();
 }
 
 void UPxiiYinYangComponent::ApplyYinYangStressEffect_Implementation(EWeaponResourceType WeaponType)

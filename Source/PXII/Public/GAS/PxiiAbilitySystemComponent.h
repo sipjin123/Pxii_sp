@@ -73,7 +73,7 @@ public:
 protected:
 	UPxiiAbilitySystemComponent();
 	
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Ability")
+	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="Ability")
 	TObjectPtr<UPxiiAbilityData> AbilityData;
 
 private:

@@ -50,7 +50,47 @@ public:
 	void HideActiveWeapon();
 	virtual void HideActiveWeapon_Implementation();
 
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void PlayIdleBark();
+	virtual void PlayIdleBark_Implementation();
+
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void PlayPainGrunt();
+	virtual void PlayPainGrunt_Implementation();
+
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void PlayInflictDamageBark();
+	virtual void PlayInflictDamageBark_Implementation();
+
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void PlayReceiveDamageBark();
+	virtual void PlayReceiveDamageBark_Implementation();
+
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void PlayLowHealthBark();
+	virtual void PlayLowHealthBark_Implementation();
+
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void PlayDiscoverEnemyBark();
+	virtual void PlayDiscoverEnemyBark_Implementation();
+
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
+	void PlayAttackGrunt();
+	void PlayAttackGrunt_Implementation();
+	
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void PlayRandomSFXFromMap(const TArray<USoundBase*>& soundMap);
+	virtual void PlayRandomSFXFromMap_Implementation(const TArray<USoundBase*>& soundMap);
+
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void PlayRandomGrunt(FAttackGruntSfx grunt);
+	virtual void PlayRandomGrunt_Implementation(FAttackGruntSfx grunt);
+	
 	void CheckActiveWeapon(EWeaponType weaponType);
+
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	bool HasEnemyOnSight();
+	virtual bool HasEnemyOnSight_Implementation();
 	
 protected:
 
@@ -66,6 +106,9 @@ protected:
 	UCameraShakeAsset* GetCameraShakeImpact(EHitImpact hitImpact);
 
 private:
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta = (AllowPrivateAccess = true))
+	TObjectPtr<UPxiiPlayerSfxData> PlayerSfxData;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta = (AllowPrivateAccess = true))
 	TObjectPtr<UPxiiPlayerImpactData> PlayerImpactData;
@@ -87,6 +130,12 @@ private:
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta = (AllowPrivateAccess = true))
 	float BlasterWeaponTimer = 2.0f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta = (AllowPrivateAccess = true))
+	float SphereTraceRadius = 1000.0f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta = (AllowPrivateAccess = true))
+	float ConeAngle = 90.0f;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta = (AllowPrivateAccess = true))
 	EWeaponType ActiveWeapon = EWeaponType::Invalid;

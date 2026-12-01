@@ -89,11 +89,13 @@ void UGEEC_DynamicDamage::Execute_Implementation(const FGameplayEffectCustomExec
 	static const FGameplayTag BlockingTag = FGameplayTag::RequestGameplayTag(TEXT("Combat.State.Blocking"));
 	static const FGameplayTag PerfectDodgeTag = FGameplayTag::RequestGameplayTag(TEXT("Combat.State.PerfectDodgeWindow"));
 	static const FGameplayTag ParryTag = FGameplayTag::RequestGameplayTag(TEXT("Combat.State.ParryWindow"));
+	static const FGameplayTag UnblockableTag = FGameplayTag::RequestGameplayTag(TEXT("Combat.State.Unblockable"));
 
 	const bool bIsInvulnerable = ExecutionParams.GetTargetAbilitySystemComponent()->HasMatchingGameplayTag(InvulnerableTag);
 	const bool bIsTargetBlocking = ExecutionParams.GetTargetAbilitySystemComponent()->HasMatchingGameplayTag(BlockingTag);
 	bool bIsTargetParry = ExecutionParams.GetTargetAbilitySystemComponent()->HasMatchingGameplayTag(ParryTag);
 	const bool bIsTargetDodge = ExecutionParams.GetTargetAbilitySystemComponent()->HasMatchingGameplayTag(PerfectDodgeTag);
+	const bool bIsSourceUnblockable = ExecutionParams.GetSourceAbilitySystemComponent()->HasMatchingGameplayTag(UnblockableTag);
 	
 	bool isCritical = false;
 	UE_LOG(LogGEECDamage, Warning, TEXT("------------------ STATE: %d %d %d"), !bIsTargetBlocking ? 0 : 1, !bIsTargetParry ? 0 : 1,  !bIsTargetDodge ? 0 : 1);
@@ -105,7 +107,7 @@ void UGEEC_DynamicDamage::Execute_Implementation(const FGameplayEffectCustomExec
 		// Block check
 		bool bIsValidBlock = UPxiiCombatBPLibrary::IsValidBlock(SourceActor, TargetActor);
 		
-		if (bIsValidBlock)
+		if (bIsValidBlock && !bIsSourceUnblockable)
 		{
 			FGameplayEventData Payload;
 			Payload.EventTag = FGameplayTag::RequestGameplayTag(FName("Combat.State.BlockSuccess"));
@@ -126,7 +128,8 @@ void UGEEC_DynamicDamage::Execute_Implementation(const FGameplayEffectCustomExec
 			UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(TargetActor, Payload.EventTag, Payload);
 		}
 	}
-	if (bIsTargetParry)
+	// Check if defender in parry window and attacker has is not unblockable now
+	if (bIsTargetParry && !bIsSourceUnblockable)
 	{
 		if (bIsTargetBlocking)
 		{
@@ -144,7 +147,6 @@ void UGEEC_DynamicDamage::Execute_Implementation(const FGameplayEffectCustomExec
 				ExecutionParams.GetTargetAbilitySystemComponent()->RemoveActiveEffectsWithGrantedTags(FGameplayTagContainer(FGameplayTag::RequestGameplayTag(TEXT("Combat.State.PerfectDodgeWindow"))));
 			}
 		}
-
 	}
 	if (bIsTargetDodge || bIsInvulnerable)
 	{
