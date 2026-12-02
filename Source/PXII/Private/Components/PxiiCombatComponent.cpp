@@ -65,6 +65,39 @@ void UPxiiCombatComponent::TriggerProjectileTrace(FVector ImpactNormal, FVector 
 	}
 }
 
+void UPxiiCombatComponent::PlayRandomSfxVariation_Implementation(FSfxVariationData variationData)
+{
+	if(variationData.Sfx.IsEmpty())
+	{
+		return;
+	}
+
+	int32 soundIndex = FMath::RandRange(0, variationData.Sfx.Num() - 1);
+	USoundBase* soundCue = variationData.Sfx[soundIndex];
+	if(!soundCue)
+	{
+		return;
+	}
+
+	const float MinVolume = FMath::Min(variationData.MinVolumeMultiplier, variationData.MaxVolumeMultiplier);
+	const float MaxVolume = FMath::Max(variationData.MinVolumeMultiplier, variationData.MaxVolumeMultiplier);
+
+	const float VolumeMult = FMath::FRandRange(MinVolume, MaxVolume);
+	
+	const float MinPitch = FMath::Min(variationData.MinPitchMultiplier, variationData.MaxPitchMultiplier);
+	const float MaxPitch = FMath::Max(variationData.MinPitchMultiplier, variationData.MaxPitchMultiplier);
+
+	const float PitchMult = FMath::FRandRange(MinPitch, MaxPitch);
+
+	UGameplayStatics::PlaySoundAtLocation(
+		this,
+		soundCue,
+		GetOwner()->GetActorLocation(),
+		FRotator::ZeroRotator,
+		VolumeMult,       // Volume multiplier
+		PitchMult       // Pitch multiplier
+	);
+}
 
 void UPxiiCombatComponent::InitializeHitTrace(FVector SocketLoc, float LengthOverride, EHitEffectType NewHitEffectType, EHitDirection HitDirection, EHitImpact HitImpact, EHitImpact CameraImpact)
 {

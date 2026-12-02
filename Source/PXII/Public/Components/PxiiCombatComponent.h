@@ -19,6 +19,27 @@
 class APxiiCharacterBase;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FDisplayHitVfx, FVector, HitCoords);
 
+USTRUCT(BlueprintType)
+struct FSfxVariationData
+{
+	GENERATED_BODY()
+	
+	UPROPERTY(EditAnywhere, Category = "Impact", meta = (ClampMin = -2.0f, ClampMax = 2.0f))
+	TArray<TObjectPtr<USoundBase>> Sfx;
+
+	UPROPERTY(EditAnywhere, Category = "Impact", meta = (ClampMin = -2.0f, ClampMax = 2.0f))
+	float MinPitchMultiplier = 1.0f;
+	UPROPERTY(EditAnywhere, Category = "Impact", meta = (ClampMin = -2.0f, ClampMax = 2.0f))
+	float MaxPitchMultiplier = 1.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Impact", meta = (ClampMin = 0.0f, ClampMax = 10.0f))
+	float MinVolumeMultiplier = 1.0f;
+	UPROPERTY(EditAnywhere, Category = "Impact", meta = (ClampMin = 0.0f, ClampMax = 10.0f))
+	float MaxVolumeMultiplier = 1.0f;
+	
+};
+
+
 UCLASS(Blueprintable, BlueprintType, ClassGroup=(Combat), meta=(BlueprintSpawnableComponent))
 class PXII_API UPxiiCombatComponent:public UActorComponent
 {
@@ -41,6 +62,10 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category="Combat")
 	void TriggerProjectileTrace(FVector ImpactNormal, FVector ImpactLocation, bool drawTrace = false);
+
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void PlayRandomSfxVariation(FSfxVariationData variationData);
+	virtual void PlayRandomSfxVariation_Implementation(FSfxVariationData variationData);
 	
 	// Line Trace Debug Parameters
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)

@@ -7,6 +7,7 @@
 #include "Character/PxiiCharacter.h"
 #include "Components/PxiiCombatComponent.h"
 #include "Data/PxiiPlayerImpactData.h"
+#include "Data/PxiiPlayerSfxData.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "PxiiPlayerCombatComponent.generated.h"
 
@@ -81,10 +82,6 @@ public:
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	void PlayRandomSFXFromMap(const TArray<USoundBase*>& soundMap);
 	virtual void PlayRandomSFXFromMap_Implementation(const TArray<USoundBase*>& soundMap);
-
-	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
-	void PlayRandomGrunt(FAttackGruntSfx grunt);
-	virtual void PlayRandomGrunt_Implementation(FAttackGruntSfx grunt);
 	
 	void CheckActiveWeapon(EWeaponType weaponType);
 

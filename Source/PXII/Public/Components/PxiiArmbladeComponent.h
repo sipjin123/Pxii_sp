@@ -1,7 +1,6 @@
 ﻿#pragma once
 #include "PxiiHitFeedbackComponent.h"
 #include "Data/PxiiArmbladeEffectData.h"
-#include "Data/PxiiPlayerSfxData.h"
 #include "PxiiArmbladeComponent.generated.h"
 
 UCLASS(Blueprintable)
@@ -10,9 +9,6 @@ class PXII_API UPxiiArmbladeComponent : public UActorComponent
 	GENERATED_BODY()
 	
 public:
-
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
-	TObjectPtr<UPxiiPlayerSfxData> PlayerSfxData;
 
 	UPROPERTY(BlueprintReadOnly)
 	EHitDirection HitDirectionType;

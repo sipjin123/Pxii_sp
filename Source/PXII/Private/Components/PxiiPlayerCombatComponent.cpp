@@ -250,7 +250,7 @@ void UPxiiPlayerCombatComponent::PlayPainGrunt_Implementation()
 		return;
 	}
 	
-	PlayRandomGrunt(PlayerSfxData->PlayerPainGrunt);
+	PlayRandomSfxVariation(PlayerSfxData->PlayerPainGrunt);
 }
 
 void UPxiiPlayerCombatComponent::PlayInflictDamageBark_Implementation()
@@ -300,7 +300,7 @@ void UPxiiPlayerCombatComponent::PlayAttackGrunt_Implementation()
 		return;
 	}
 	
-	PlayRandomGrunt(PlayerSfxData->PlayerAttackGrunt);
+	PlayRandomSfxVariation(PlayerSfxData->PlayerAttackGrunt);
 }
 
 void UPxiiPlayerCombatComponent::PlayRandomSFXFromMap_Implementation(const TArray<USoundBase*>& soundMap)
@@ -322,40 +322,6 @@ void UPxiiPlayerCombatComponent::PlayRandomSFXFromMap_Implementation(const TArra
 		soundCue,
 		GetOwner()->GetActorLocation(),
 		FRotator::ZeroRotator
-	);
-}
-
-void UPxiiPlayerCombatComponent::PlayRandomGrunt_Implementation(FAttackGruntSfx grunt)
-{
-	if(grunt.GruntSfx.IsEmpty())
-	{
-		return;
-	}
-
-	int32 soundIndex = FMath::RandRange(0, grunt.GruntSfx.Num() - 1);
-	USoundBase* soundCue = grunt.GruntSfx[soundIndex];
-	if(!soundCue)
-	{
-		return;
-	}
-
-	const float MinVolume = FMath::Min(grunt.MinVolumeMultiplier, grunt.MaxVolumeMultiplier);
-	const float MaxVolume = FMath::Max(grunt.MinVolumeMultiplier, grunt.MaxVolumeMultiplier);
-
-	const float VolumeMult = FMath::FRandRange(MinVolume, MaxVolume);
-	
-	const float MinPitch = FMath::Min(grunt.MinPitchMultiplier, grunt.MaxPitchMultiplier);
-	const float MaxPitch = FMath::Max(grunt.MinPitchMultiplier, grunt.MaxPitchMultiplier);
-
-	const float PitchMult = FMath::FRandRange(MinPitch, MaxPitch);
-
-	UGameplayStatics::PlaySoundAtLocation(
-		this,
-		soundCue,
-		GetOwner()->GetActorLocation(),
-		FRotator::ZeroRotator,
-		VolumeMult,       // Volume multiplier
-		PitchMult       // Pitch multiplier
 	);
 }
 
