@@ -99,12 +99,13 @@ void UPxiiCombatComponent::PlayRandomSfxVariation_Implementation(FSfxVariationDa
 	);
 }
 
-void UPxiiCombatComponent::InitializeHitTrace(FVector SocketLoc, float LengthOverride, EHitEffectType NewHitEffectType, EHitDirection HitDirection, EHitImpact HitImpact, EHitImpact CameraImpact)
+void UPxiiCombatComponent::InitializeHitTrace(bool NewUseWeaponSocket, FVector SocketLoc, float LengthOverride, EHitEffectType NewHitEffectType, EHitDirection HitDirection, EHitImpact HitImpact, EHitImpact CameraImpact)
 {
 	CameraImpactType = CameraImpact;
 	HitImpactType = HitImpact;
 	HitDirectionType = HitDirection;
 	HitEffectType = NewHitEffectType;
+	UseWeaponSocket = NewUseWeaponSocket;
 	HitTracedActors.Empty();
 	TraceIndex = 0;
 	HasValidHit = false;
@@ -153,7 +154,6 @@ void UPxiiCombatComponent::ProcessHitTraceLogic(FVector StartLoc, FVector EndLoc
 	
 	if (LogSlashLogic)
 		UE_LOG(LogTemp, Warning, TEXT("Slash Trace: TraceLogic Index:%d"), TraceIndex);
-	constexpr float Radius = 15.f;
 
 	// Query Setup
 	TArray<TEnumAsByte<EObjectTypeQuery>> ObjectTypes;
@@ -163,10 +163,10 @@ void UPxiiCombatComponent::ProcessHitTraceLogic(FVector StartLoc, FVector EndLoc
 	// Result
 	TArray<FHitResult> OutHits;
 
-	if (UseSphere)
+	if (UseSphere || UseWeaponSocket)
 	{
 		UKismetSystemLibrary::SphereTraceMultiForObjects(GetOwner(),
-			StartLoc, EndLoc, Radius, ObjectTypes, false,
+			StartLoc, EndLoc, UseWeaponSocket ? WeaponTraceRadius : SphereTraceRadius, ObjectTypes, false,
 			ActorsToIgnore, DrawDebugTrace, OutHits, true,
 			FColor::Green, FColor::Red, TraceDuration);
 	}
@@ -209,7 +209,7 @@ void UPxiiCombatComponent::ProcessHitTraceLogic(FVector StartLoc, FVector EndLoc
 	SlashDataArray = OutHits;
 	
 	// Handles depth slash logic and adds to SlashDataArray
-	if (UseDepthSlash)
+	if (UseDepthSlash && !UseWeaponSocket)
 	{
 		ProcessDepthSlash(EndLoc);
 	}

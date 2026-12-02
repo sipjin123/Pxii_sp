@@ -72,10 +72,13 @@ public:
 	bool ShowDebugLine;
 	
 	UFUNCTION(BlueprintCallable)
-	void InitializeHitTrace(FVector SocketLoc, float LengthOverride, EHitEffectType NewHitEffectType, EHitDirection HitDirection, EHitImpact HitImpact, EHitImpact CameraImpact);
+	void InitializeHitTrace(bool NewUseWeaponSocket, FVector SocketLoc, float LengthOverride, EHitEffectType NewHitEffectType, EHitDirection HitDirection, EHitImpact HitImpact, EHitImpact CameraImpact);
 
 	UFUNCTION(BlueprintCallable)
 	void SetWeaponCost(bool useWeaponCost, UResourceGenerationCost* GenerationCost);
+
+	UPROPERTY(BlueprintReadWrite)
+	bool UseWeaponSocket;
 	
 	UPROPERTY(BlueprintReadWrite)
 	EHitEffectType HitEffectType;
@@ -178,7 +181,13 @@ public:
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	float TraceDuration = 3.f;
-
+	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	float SphereTraceRadius = 15.f;
+	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	float WeaponTraceRadius = 55.f;
+	
 	UPROPERTY(BlueprintReadWrite)
 	bool HasHitReaction;
 
@@ -211,6 +220,9 @@ public:
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	FName SocketTarget;
+
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	FName WeaponSocketTarget;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	TObjectPtr<UPxiiImpactMapData> ImpactMapData;
