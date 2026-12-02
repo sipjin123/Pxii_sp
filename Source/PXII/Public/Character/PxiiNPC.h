@@ -90,6 +90,9 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Weapons")
 	TObjectPtr<USkeletalMeshComponent> MeshRef;
 	
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Weapons")
+	TObjectPtr<USkeletalMeshComponent> WeaponMeshRef;
+	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Combat")
 	bool IsStrafing;
 

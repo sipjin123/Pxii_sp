@@ -124,7 +124,7 @@ void APxiiNPC::Tick(float DeltaTime)
 
 	if (IsAttacking)
 	{
-		FVector SocketLocation = GetMesh()->GetSocketLocation(CombatComponent->SocketTarget);
+		FVector SocketLocation = WeaponMeshRef ? WeaponMeshRef->GetSocketLocation(CombatComponent->WeaponSocketTarget) : GetMesh()->GetSocketLocation(CombatComponent->SocketTarget);
 		GetWorld()->GetTimerManager().SetTimerForNextTick([this, SocketLocation]()
 		{
 			//Multicast_SpawnSimulatedHit(SocketLocation);

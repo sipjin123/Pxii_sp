@@ -12,10 +12,15 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	TMap<EHitDirection, TObjectPtr<UAnimMontage>> FlinchMap;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	TMap<EHitDirection, TObjectPtr<UAnimMontage>> KnockbackMap;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	TArray<TObjectPtr<UAnimMontage>> BlockFlinch;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	TObjectPtr<UAnimMontage> DeathMontage;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	TArray<TObjectPtr<UAnimMontage>> ParriedKnockback;
 };

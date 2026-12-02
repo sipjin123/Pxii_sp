@@ -33,5 +33,10 @@ void UPxiiInteractableComponent::OnInteractionStarted_Implementation()
 
 void UPxiiInteractableComponent::OnInteractionReleased_Implementation()
 {
+	if(Interactable == nullptr)
+	{
+		return;	
+	}
 	Interactable->InteractionReleased();
+	Interactable = nullptr;
 }
